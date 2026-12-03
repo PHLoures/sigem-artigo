@@ -149,3 +149,7 @@ Depois abra `http://localhost:5500/index.html` no navegador.
 - "Entrar como visitante" cria uma sessao somente leitura, sem conta.
 - As tabelas sao criadas sozinhas quando o backend liga (`backend/src/database/migrar.js`).
 - Limitacao assumida: no cadastro a propria pessoa escolhe o perfil (projeto academico). Num sistema real, um administrador atribuiria o perfil.
+
+## Usuário inicial e cadastro da equipe
+
+O autocadastro na tela de entrada cria apenas contas somente leitura. O primeiro farmacêutico é criado quando o backend liga, se as variáveis `ADMIN_NOME`, `ADMIN_EMAIL` e `ADMIN_SENHA` estiverem definidas (no `.env` local ou no Render). Ele cadastra o resto da equipe pelo painel (seção "Cadastrar membro da equipe").

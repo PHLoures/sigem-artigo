@@ -58,11 +58,27 @@ async function criarSessao({ usuarioId, nome, perfil }) {
 }
 
 // POST /api/auth/registrar
+// Quem esta criando a conta? Se o pedido traz o token de um
+// farmaceutico logado, e um cadastro feito pela equipe (pode escolher o
+// perfil). Sem token, e um autocadastro publico: a conta nasce SEMPRE
+// somente leitura (perfil gestor), para ninguem se dar acesso total.
+async function farmaceuticoDoPedido(req) {
+    const cabecalho = req.headers.authorization || '';
+    const token = cabecalho.startsWith('Bearer ') ? cabecalho.slice(7) : null;
+    if (!token) return null;
+    const r = await pool.query(
+        'SELECT perfil FROM sessoes WHERE token_hash = $1 AND expira_em > NOW()',
+        [hashDoToken(token)]
+    );
+    return r.rows[0] && r.rows[0].perfil === 'farmaceutico' ? r.rows[0] : null;
+}
+
 async function registrar(req, res) {
     const nome = String(req.body.nome || '').trim();
     const email = String(req.body.email || '').trim().toLowerCase();
     const senha = String(req.body.senha || '');
-    const perfil = req.body.perfil;
+    const pelaEquipe = await farmaceuticoDoPedido(req);
+    const perfil = pelaEquipe ? req.body.perfil : 'gestor';
 
     if (nome.length < 2 || nome.length > 100) {
         return res.status(400).json({ erro: 'Informe seu nome (2 a 100 letras).' });
@@ -85,6 +101,10 @@ async function registrar(req, res) {
             [nome, email, senhaHash, perfil]
         );
         const usuario = resultado.rows[0];
+        // Conta criada pelo farmaceutico: nao abre sessao para o novo usuario
+        if (pelaEquipe) {
+            return res.status(201).json({ usuario: { nome: usuario.nome, perfil: usuario.perfil } });
+        }
         const token = await criarSessao({ usuarioId: usuario.id, nome: usuario.nome, perfil: usuario.perfil });
         res.status(201).json({ token, usuario: { nome: usuario.nome, perfil: usuario.perfil } });
     } catch (erro) {

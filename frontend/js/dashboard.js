@@ -471,3 +471,26 @@ sliderConsumo.addEventListener('input', atualizarSimulador);
 sliderReposicao.addEventListener('input', atualizarSimulador);
 
 carregarDashboard();
+
+// ---------- CADASTRO DA EQUIPE (so farmaceutico) ----------
+// O servidor so aceita escolher o perfil quando o pedido vem de um
+// farmaceutico logado; a tela apenas esconde o formulario dos demais.
+if (podeFazer('editar_cadastros')) {
+    const secaoEquipe = document.getElementById('secao-equipe');
+    secaoEquipe.hidden = false;
+    document.getElementById('form-equipe').addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        try {
+            const r = await chamarApi('/auth/registrar', 'POST', {
+                nome: document.getElementById('equipe-nome').value,
+                email: document.getElementById('equipe-email').value,
+                senha: document.getElementById('equipe-senha').value,
+                perfil: document.getElementById('equipe-perfil').value,
+            });
+            mostrarMensagem(`Conta de ${esc(r.usuario.nome)} criada (${PERFIS[r.usuario.perfil].rotulo}).`, 'sucesso');
+            evento.target.reset();
+        } catch (erro) {
+            mostrarMensagem(erro.message, 'erro');
+        }
+    });
+}

@@ -84,7 +84,6 @@ formCriar.addEventListener('submit', (evento) => {
             nome: document.getElementById('criar-nome').value,
             email: document.getElementById('criar-email').value,
             senha: document.getElementById('criar-senha').value,
-            perfil: document.getElementById('criar-perfil').value,
         });
         concluirLogin(resposta, 'conta');
     });
@@ -102,14 +101,3 @@ function mostrarMensagemLogin(texto) {
     const area = document.getElementById('mensagem-login');
     area.innerHTML = `<div class="mensagem mensagem-erro">${texto}</div>`;
 }
-
-// Mostra, abaixo da caixa de escolha, o que cada perfil pode fazer.
-const selectPerfil = document.getElementById('criar-perfil');
-const descricaoPerfil = document.getElementById('descricao-perfil');
-
-function atualizarDescricaoPerfil() {
-    descricaoPerfil.textContent = PERFIS[selectPerfil.value].descricao;
-}
-
-selectPerfil.addEventListener('change', atualizarDescricaoPerfil);
-atualizarDescricaoPerfil();

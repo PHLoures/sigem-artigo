@@ -16,8 +16,9 @@
 \usepackage{tabularx}
 \usepackage{xltabular}
 \usepackage{amsmath}
+\usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,shapes.multipart,shapes.geometric,fit}
+\usetikzlibrary{positioning,arrows.meta,shapes.multipart,shapes.geometric,fit,calc}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 
@@ -86,9 +87,11 @@
 \begin{center}
   {\large\bfseries SIGEM: sistema \textit{web} de gestão de medicamentos hospitalares como resposta à precariedade dos hospitais públicos no Brasil\par}
   \vspace{1.2cm}
-  {\bfseries Pedro Henrique Santos Loures\textsuperscript{1}\par}
-  \vspace{0.2cm}
-  {\textsuperscript{1}\,Estudante de Ciência da Computação\par}
+  {\bfseries Pedro Henrique Santos Loures\textsuperscript{1}, Reane Franco Goulart\textsuperscript{2}\par}
+  \vspace{0.3cm}
+  {\small\textsuperscript{1}\,Estudante de Ciência da Computação, IFTM, Campus Ituiutaba, MG, \textcolor{red}{seu.email@estudante.iftm.edu.br}\par}
+  \vspace{0.1cm}
+  {\small\textsuperscript{2}\,Professora do IFTM, Campus Ituiutaba, MG, reane@iftm.edu.br\par}
 \end{center}
 
 \vspace{1cm}
@@ -97,7 +100,7 @@
 \noindent\textbf{RESUMO}
 
 \smallskip
-\noindent A falta de medicamentos e de insumos é um dos problemas recorrentes nos hospitais públicos brasileiros, ao lado da superlotação e da escassez de leitos e de profissionais. Este artigo apresenta o SIGEM (Sistema de Gestão de Medicamentos Hospitalares), uma aplicação web desenvolvida para apoiar o controle do estoque de medicamentos em ambiente hospitalar. Trata-se de uma pesquisa aplicada, que combinou pesquisa bibliográfica e documental, usada no levantamento dos requisitos, com o desenvolvimento incremental do sistema. O SIGEM controla os medicamentos por lote e data de validade, impede a dispensação de lotes vencidos, registra entradas e saídas por setor, emite alertas de estoque baixo e de vencimento, estima em quantos dias cada medicamento se esgota, permite simular cenários de consumo e reposição, mantém a rastreabilidade de cada lote e gera relatórios. O acesso é feito por contas com três perfis de usuário, cujas permissões são conferidas pelo servidor. O sistema foi construído com HTML, CSS e JavaScript, servidor em Node.js e banco de dados PostgreSQL, e foi verificado por 26 casos de teste funcionais, executados com dados fictícios, todos com o resultado esperado. Os resultados indicam que uma ferramenta simples de controle e previsão pode apoiar a gestão do estoque e antecipar situações de falta e de vencimento, embora não substitua os investimentos estruturais de que a rede pública necessita.
+\noindent A falta de medicamentos e de insumos é um dos problemas recorrentes nos hospitais públicos brasileiros, ao lado da superlotação e da escassez de leitos e de profissionais. Este artigo apresenta o SIGEM (Sistema de Gestão de Medicamentos Hospitalares), uma aplicação web desenvolvida para apoiar o controle do estoque de medicamentos em ambiente hospitalar. Trata-se de uma pesquisa aplicada, de abordagem quali-quantitativa, que combinou pesquisa bibliográfica e documental, usada no levantamento dos requisitos, com o desenvolvimento incremental do sistema. O SIGEM controla os medicamentos por lote e data de validade, impede a dispensação de lotes vencidos, sugere o lote que vence primeiro (FEFO), registra entradas e saídas por setor, emite alertas de estoque baixo e de vencimento, estima em quantos dias cada medicamento se esgota, permite simular cenários de consumo e reposição, mantém a rastreabilidade de cada lote e gera relatórios. O acesso é feito por contas com três perfis de usuário, cujas permissões são conferidas pelo servidor; o autocadastro público gera apenas contas somente leitura. O sistema foi construído com HTML, CSS e JavaScript, servidor em Node.js e banco de dados PostgreSQL, e foi verificado por 29 casos de teste funcionais, executados com dados fictícios, todos com o resultado esperado. Os resultados indicam que uma ferramenta simples de controle e previsão pode apoiar a gestão do estoque e antecipar situações de falta e de vencimento, embora não substitua os investimentos estruturais de que a rede pública necessita.
 
 \medskip
 \noindent\textbf{Palavras-chave}: Gestão de Medicamentos. Controle de Estoque. Sistema \textit{Web}. Hospitais Públicos. Saúde Pública.
@@ -113,17 +116,7 @@ Esse problema faz parte de um quadro maior. Apesar de o Sistema Único de Saúde
 
 Diante desse contexto, este trabalho apresenta o SIGEM (Sistema de Gestão de Medicamentos Hospitalares), uma aplicação web desenvolvida para apoiar o controle do estoque de medicamentos. O sistema reúne o cadastro de medicamentos e lotes, o registro de entradas e saídas, alertas automáticos, o bloqueio da dispensação de lotes vencidos, uma previsão de esgotamento baseada no consumo, um simulador de cenários, a rastreabilidade de cada lote e relatórios.
 
-O artigo está organizado da seguinte forma: após a justificativa, os objetivos e a metodologia, o referencial teórico situa o problema da precariedade hospitalar e da gestão de medicamentos; em seguida, a seção de desenvolvimento descreve os requisitos, a modelagem, a arquitetura, as telas e os testes do sistema; por fim, são apresentadas as considerações finais.
-
-\section{Justificativa}
-
-O tema da precariedade dos hospitais públicos brasileiros é de grande relevância acadêmica e social, pois a saúde é um direito constitucional que afeta diretamente a qualidade de vida e a segurança da população. Compreender as fragilidades estruturais do SUS contribui tanto para o debate acadêmico sobre financiamento e gestão de políticas públicas quanto para a discussão social sobre o acesso universal à saúde.
-
-Embora existam diferentes causas para esses problemas, a organização e o gerenciamento dos recursos disponíveis também são aspectos relevantes para o funcionamento dos serviços de saúde. O levantamento do TCU mostra que a informatização dos hospitais públicos é insuficiente: 11\% dos 116 hospitais visitados não possuíam sistema informatizado, e 87\% dos que possuíam relataram problemas na área de tecnologia da informação, entre eles a inadequação dos sistemas ao atendimento prestado e a dificuldade de utilizá-los. O tribunal concluiu que, na maioria dos hospitais visitados, a tecnologia da informação não oferecia o suporte adequado à prestação dos serviços (Brasil, 2014, p. 204). No caso dos medicamentos, um sistema informatizado simples e acessível pode auxiliar ao centralizar as informações, avisar com antecedência sobre vencimentos e níveis baixos de estoque e registrar para qual setor foi cada unidade retirada.
-
-O desenvolvimento do SIGEM também se justifica academicamente por possibilitar a aplicação prática de conhecimentos da área de Ciência da Computação, especialmente os relacionados à engenharia de requisitos, ao desenvolvimento web, à modelagem de banco de dados, à segurança de acesso, ao teste de software e à criação de interfaces para usuários.
-
-A proposta não pretende solucionar os problemas estruturais dos hospitais públicos brasileiros, que dependem de financiamento e de políticas públicas. O que se busca é desenvolver uma ferramenta que auxilie especificamente no controle de medicamentos, estabelecendo uma relação entre um problema observado na sociedade e uma possível contribuição da tecnologia da informação.
+O artigo está organizado da seguinte forma: após os objetivos e a justificativa, o referencial teórico situa o problema da precariedade hospitalar e da gestão de medicamentos e apresenta trabalhos relacionados; a metodologia descreve como a pesquisa e o software foram desenvolvidos; a seção de desenvolvimento apresenta os requisitos, a modelagem, a arquitetura, as telas e os testes do sistema; por fim, são apresentadas as considerações finais.
 
 \section{Objetivos}
 
@@ -141,33 +134,20 @@ Propor um sistema de gestão de medicamentos hospitalares (SIGEM) como solução
   \item Avaliar a viabilidade do sistema proposto como ferramenta de apoio à gestão hospitalar, por meio de testes funcionais.
 \end{itemize}
 
-\section{Metodologia}
+\section{Justificativa}
 
-Quanto à natureza, este trabalho é uma pesquisa aplicada, pois produz conhecimento voltado à aplicação prática, dirigido à solução de um problema específico (Prodanov; Freitas, 2013, p. 51). Quanto aos objetivos, é exploratória e descritiva: busca reunir informações sobre um problema ainda pouco organizado e descrever suas características (Prodanov; Freitas, 2013, p. 51--52). A abordagem é qualitativa (Prodanov; Freitas, 2013, p. 70), e o trabalho foi desenvolvido em duas etapas complementares.
+O tema da precariedade dos hospitais públicos brasileiros é de grande relevância acadêmica e social, pois a saúde é um direito constitucional que afeta diretamente a qualidade de vida e a segurança da população. Compreender as fragilidades estruturais do SUS contribui tanto para o debate acadêmico sobre financiamento e gestão de políticas públicas quanto para a discussão social sobre o acesso universal à saúde.
 
-A primeira etapa consistiu em pesquisa bibliográfica, feita a partir de material já publicado, como livros e artigos científicos, e em pesquisa documental, baseada em documentos que ainda não haviam recebido tratamento analítico, como relatórios de órgãos públicos (Prodanov; Freitas, 2013, p. 54--55). Foram considerados relatórios do Tribunal de Contas da União (TCU), dados do Instituto Brasileiro de Geografia e Estatística (IBGE), normas e informações do Ministério da Saúde, levantamentos de entidades da área e artigos publicados em periódicos científicos, especialmente os disponíveis na base SciELO. As informações foram organizadas em dois blocos: o quadro geral da precariedade hospitalar e o abastecimento e a gestão de medicamentos. Dessa etapa resultaram os requisitos do sistema.
+Embora existam diferentes causas para esses problemas, a organização e o gerenciamento dos recursos disponíveis também são aspectos relevantes para o funcionamento dos serviços de saúde. O levantamento do TCU mostra que a informatização dos hospitais públicos é insuficiente: 11\% dos 116 hospitais visitados não possuíam sistema informatizado, e 87\% dos que possuíam relataram problemas na área de tecnologia da informação, entre eles a inadequação dos sistemas ao atendimento prestado e a dificuldade de utilizá-los. O tribunal concluiu que, na maioria dos hospitais visitados, a tecnologia da informação não oferecia o suporte adequado à prestação dos serviços (Brasil, 2014, p. 204). No caso dos medicamentos, um sistema informatizado simples e acessível pode auxiliar ao centralizar as informações, avisar com antecedência sobre vencimentos e níveis baixos de estoque e registrar para qual setor foi cada unidade retirada.
 
-A segunda etapa consistiu no desenvolvimento do software, seguindo um processo incremental, em que o sistema é construído em versões sucessivas, cada uma acrescentando funcionalidades à anterior (Sommerville, 2011). As etapas foram organizadas da seguinte maneira:
+O desenvolvimento do SIGEM também se justifica academicamente por possibilitar a aplicação prática de conhecimentos da área de Ciência da Computação, especialmente os relacionados à engenharia de requisitos, ao desenvolvimento web, à modelagem de banco de dados, à segurança de acesso, ao teste de software e à criação de interfaces para usuários.
 
-\begin{enumerate}
-  \item Identificação do problema e levantamento dos requisitos funcionais e não funcionais;
-  \item Elaboração do diagrama de casos de uso e do modelo do banco de dados (diagrama entidade-relacionamento);
-  \item Construção do servidor e das rotas de cadastro, consulta e movimentação;
-  \item Construção das telas do sistema e do painel de indicadores (\textit{dashboard});
-  \item Implementação dos alertas de estoque baixo e de vencimento;
-  \item Implementação dos relatórios, da previsão de esgotamento e do simulador de cenários;
-  \item Implementação do acesso com conta, senha e perfis de usuário;
-  \item Publicação do sistema na internet;
-  \item Execução de testes funcionais derivados dos requisitos.
-\end{enumerate}
-
-Os casos de teste foram derivados da especificação do sistema, em um processo de teste de caixa-preta, no qual se observam apenas as entradas e as saídas, sem considerar o código interno (Sommerville, 2011). Cada requisito funcional recebeu ao menos um caso de teste, com o resultado esperado, assim como os requisitos não funcionais que podem ser verificados dessa forma. Todos os casos foram automatizados, por meio de requisições diretas ao servidor, de consultas ao banco de dados e de um navegador controlado por programa.
-
-Como limitações do estudo, destacam-se a dependência de dados secundários na etapa bibliográfica e o fato de o sistema ter sido testado com dados fictícios, em ambiente local, e não em um hospital em funcionamento.
+A proposta não pretende solucionar os problemas estruturais dos hospitais públicos brasileiros, que dependem de financiamento e de políticas públicas. O que se busca é desenvolver uma ferramenta que auxilie especificamente no controle de medicamentos, estabelecendo uma relação entre um problema observado na sociedade e uma possível contribuição da tecnologia da informação.
 
 \section{Referencial teórico}
+\label{sec:referencial}
 
-O referencial está organizado em duas partes. A primeira resume o quadro geral da precariedade dos hospitais públicos, que é o contexto do trabalho. A segunda trata do abastecimento e da gestão de medicamentos, que é o problema específico enfrentado pelo sistema desenvolvido.
+O referencial está organizado em três partes. A primeira resume o quadro geral da precariedade dos hospitais públicos, que é o contexto do trabalho. A segunda trata do abastecimento e da gestão de medicamentos, que é o problema específico enfrentado pelo sistema desenvolvido. A terceira apresenta sistemas já existentes para esse fim e situa o SIGEM em relação a eles.
 
 \subsection{A precariedade dos hospitais públicos}
 
@@ -198,9 +178,44 @@ O desabastecimento tem causas em dois níveis. O primeiro é externo à unidade 
 
 Quando essas informações ficam dispersas em anotações e planilhas, a falta só é percebida quando o medicamento já acabou, e o vencimento, quando o lote já está perdido. Um sistema de informação atua exatamente nesse ponto: ao registrar cada lote e cada movimentação, torna possível avisar antes do vencimento, alertar quando o estoque fica abaixo do mínimo, estimar a data de esgotamento a partir do consumo e manter o histórico de cada lote.
 
-Essas quatro necessidades orientaram os requisitos do SIGEM, descritos na seção seguinte.
+Essas quatro necessidades orientaram os requisitos do SIGEM, descritos na Seção~\ref{sec:desenvolvimento}.
+
+\subsection{Trabalhos relacionados}
+
+O Ministério da Saúde disponibiliza, desde 2009, o Hórus, Sistema Nacional de Gestão da Assistência Farmacêutica, voltado principalmente à gestão da assistência farmacêutica nos municípios e estados. Costa e Nascimento Jr. (2012), ao analisarem o sistema a partir de questionários respondidos por gestores e profissionais de 1.247 municípios de 16 estados, concluíram que o Hórus é uma inovação tecnológica que viabiliza a gestão da assistência farmacêutica no SUS, mas apontaram como principal lacuna a sua não inserção em uma política nacional de informação em saúde, além de dificuldades de acesso à internet em parte das farmácias e centrais de abastecimento.
+
+No ambiente hospitalar, a Empresa Brasileira de Serviços Hospitalares (Ebserh) mantém o Aplicativo de Gestão para Hospitais Universitários (AGHU), sistema de gestão hospitalar e prontuário eletrônico usado na rede de hospitais universitários federais, que inclui módulos de farmácia e de estoque e pode ser cedido, sem custo, a outros órgãos públicos que aderem à sua comunidade (Brasil, [2026?]). Trata-se de uma solução abrangente, que cobre a operação de todo o hospital e é instalada localmente na infraestrutura de cada instituição.
+
+O SIGEM não pretende substituir essas soluções. Seu escopo é intencionalmente reduzido: concentra-se no controle do estoque de medicamentos por lote e validade, funciona apenas pelo navegador, sem instalação, e apresenta ao usuário indicadores de decisão imediata, como a previsão de esgotamento, a simulação de cenários e o bloqueio da dispensação de lotes vencidos. Essa proposta faz sentido sobretudo para hospitais de pequeno e médio porte sem equipe de tecnologia da informação dedicada, justamente o tipo de unidade em que o TCU encontrou ausência ou inadequação de sistemas informatizados (Brasil, 2014, p. 204).
+
+
+
+\section{Metodologia}
+
+Quanto à natureza, este trabalho é uma pesquisa aplicada, pois produz conhecimento voltado à aplicação prática, dirigido à solução de um problema específico (Prodanov; Freitas, 2013, p. 51). Quanto aos objetivos, é exploratória e descritiva: busca reunir informações sobre um problema ainda pouco organizado e descrever suas características (Prodanov; Freitas, 2013, p. 51--52). A abordagem é quali-quantitativa (mista): a pesquisa bibliográfica e documental e o levantamento de requisitos têm natureza qualitativa, pois interpretam informações que não se traduzem diretamente em números, enquanto a modelagem dos indicadores de estoque, o modelo de previsão de esgotamento e a verificação do sistema por casos de teste com resultados objetivos têm natureza quantitativa (Prodanov; Freitas, 2013, p. 69--70). O trabalho foi desenvolvido em duas etapas complementares.
+
+A primeira etapa consistiu em pesquisa bibliográfica, feita a partir de material já publicado, como livros e artigos científicos, e em pesquisa documental, baseada em documentos que ainda não haviam recebido tratamento analítico, como relatórios de órgãos públicos (Prodanov; Freitas, 2013, p. 54--55). Foram considerados relatórios do Tribunal de Contas da União (TCU), dados do Instituto Brasileiro de Geografia e Estatística (IBGE), normas e informações do Ministério da Saúde, levantamentos de entidades da área e artigos publicados em periódicos científicos, especialmente os disponíveis na base SciELO. As informações foram organizadas nos eixos apresentados no referencial teórico (Seção~\ref{sec:referencial}): o quadro geral da precariedade hospitalar, o abastecimento e a gestão de medicamentos e os sistemas já existentes. Dessa etapa resultaram os requisitos do sistema.
+
+A segunda etapa consistiu no desenvolvimento do software, seguindo um processo incremental, em que o sistema é construído em versões sucessivas, cada uma acrescentando funcionalidades à anterior (Sommerville, 2011). As etapas foram organizadas da seguinte maneira:
+
+\begin{enumerate}
+  \item Identificação do problema e levantamento dos requisitos funcionais e não funcionais;
+  \item Elaboração do diagrama de casos de uso e do modelo do banco de dados (diagrama entidade-relacionamento);
+  \item Construção do servidor e das rotas de cadastro, consulta e movimentação;
+  \item Construção das telas do sistema e do painel de indicadores (\textit{dashboard});
+  \item Implementação dos alertas de estoque baixo e de vencimento;
+  \item Implementação dos relatórios, da previsão de esgotamento e do simulador de cenários;
+  \item Implementação do acesso com conta, senha e perfis de usuário;
+  \item Publicação do sistema na internet;
+  \item Execução de testes funcionais derivados dos requisitos.
+\end{enumerate}
+
+Os casos de teste foram derivados da especificação do sistema, em um processo de teste de caixa-preta, no qual se observam apenas as entradas e as saídas, sem considerar o código interno (Sommerville, 2011). Cada requisito funcional recebeu ao menos um caso de teste, com o resultado esperado, assim como os requisitos não funcionais que podem ser verificados dessa forma. Todos os casos foram automatizados, por meio de requisições diretas ao servidor, de consultas ao banco de dados e de um navegador controlado por programa.
+
+Como limitações do estudo, destacam-se a dependência de dados secundários na etapa bibliográfica e o fato de o sistema ter sido testado com dados fictícios, em ambiente local, e não em um hospital em funcionamento.
 
 \section{Desenvolvimento do software}
+\label{sec:desenvolvimento}
 
 Esta seção descreve o SIGEM, sistema desenvolvido como parte prática deste trabalho. O sistema está publicado em \url{https://sigem-frontend.onrender.com} e seu código-fonte está disponível em \url{https://github.com/PHLoures/sigem-artigo}. As telas apresentadas foram capturadas do sistema em funcionamento, com dados fictícios.
 
@@ -228,6 +243,7 @@ A partir das necessidades identificadas no referencial teórico, foram definidos
     RF09 & Gerar relatórios de movimentações, com filtros e exportação \\ \hline
     RF10 & Controlar o acesso por contas de usuário com perfis e permissões diferentes \\ \hline
     RF11 & Impedir a saída (dispensação) de lotes vencidos \\ \hline
+    RF12 & Sugerir, na saída, o lote válido que vence primeiro (FEFO) \\ \hline
   \end{tabularx}
   \par\smallskip
   {\small Fonte: Autoria própria (2026).}
@@ -252,9 +268,9 @@ A partir das necessidades identificadas no referencial teórico, foram definidos
   {\small Fonte: Autoria própria (2026).}
 \end{table}
 
-As quatro necessidades identificadas no referencial teórico estão cobertas pelos requisitos: quantidade e nível mínimo (RF01 e RF05), lote e validade (RF02, RF05 e RF11), ritmo de consumo (RF06 e RF07) e destino de cada unidade (RF03 e RF08).
+As quatro necessidades identificadas no referencial teórico estão cobertas pelos requisitos: quantidade e nível mínimo (RF01 e RF05), lote e validade (RF02, RF05, RF11 e RF12), ritmo de consumo (RF06 e RF07) e destino de cada unidade (RF03 e RF08).
 
-A Figura~\ref{fig:casos} apresenta o diagrama de casos de uso do SIGEM, que mostra, do ponto de vista de cada perfil de usuário, quais funcionalidades ele pode utilizar (Sommerville, 2011). O farmacêutico tem acesso a todas as funcionalidades; o enfermeiro registra apenas saídas, além de consultar o estoque; e o gestor, assim como o visitante, apenas consulta as informações e gera relatórios.
+A Figura~\ref{fig:casos} apresenta o diagrama de casos de uso do SIGEM, que mostra, do ponto de vista de cada perfil de usuário, quais funcionalidades ele pode utilizar (Sommerville, 2011). O farmacêutico tem acesso a todas as funcionalidades; o enfermeiro registra apenas saídas, além de consultar o estoque; e o gestor, assim como o visitante, apenas consulta as informações e gera relatórios. Somente o farmacêutico cadastra as contas da equipe.
 
 \begin{figure}[!htbp]
   \centering
@@ -263,7 +279,7 @@ A Figura~\ref{fig:casos} apresenta o diagrama de casos de uso do SIGEM, que most
   \begin{tikzpicture}[
       caso/.style={ellipse, draw, thick, fill=black!4, minimum width=6cm, minimum height=1.25cm, font=\small, align=center, inner sep=0pt},
       lig/.style={thin}]
-    \node[caso] (c1) at (0,0)    {Cadastrar medicamentos\\e lotes};
+    \node[caso] (c1) at (0,0)    {Cadastrar medicamentos,\\lotes e equipe};
     \node[caso] (c2) at (0,-1.45) {Registrar entrada};
     \node[caso] (c3) at (0,-2.9) {Registrar saída};
     \node[caso] (c4) at (0,-4.35) {Consultar painel, alertas,\\previsão e simulador};
@@ -307,29 +323,49 @@ O SIGEM é dividido em três partes, representadas na Figura~\ref{fig:arquitetur
 
 \subsection{Banco de dados}
 
-Para representar a estrutura do banco de dados, foi elaborado um Diagrama Entidade-Relacionamento (DER), modelo proposto por Chen (1976) para descrever os dados de uma aplicação e as relações entre eles. O DER do SIGEM é apresentado na Figura~\ref{fig:der}. A tabela de \textbf{medicamentos} guarda nome, princípio ativo, dosagem, forma farmacêutica, fabricante e estoque mínimo. A tabela de \textbf{lotes} guarda, para cada medicamento, o número do lote, a quantidade e a data de validade. A tabela de \textbf{setores} lista os setores do hospital. A tabela de \textbf{movimentações} registra cada entrada e cada saída, com lote, quantidade, setor de destino, motivo e data. As tabelas de \textbf{usuários} e de \textbf{sessões} dão suporte ao controle de acesso.
+Para representar a estrutura do banco de dados, foi elaborado um Diagrama Entidade-Relacionamento (DER), modelo proposto por Chen (1976) para descrever os dados de uma aplicação e as relações entre eles. O DER do SIGEM, apresentado na Figura~\ref{fig:der}, usa a notação pé de galinha (\textit{crow's foot}), na qual um traço indica o lado ``um'' do relacionamento e o pé de galinha indica o lado ``muitos''. A tabela de \textbf{medicamentos} guarda nome, princípio ativo, dosagem, forma farmacêutica, fabricante e estoque mínimo. A tabela de \textbf{lotes} guarda, para cada medicamento, o número do lote, a quantidade e a data de validade. A tabela de \textbf{setores} lista os setores do hospital. A tabela de \textbf{movimentações} registra cada entrada e cada saída, com lote, quantidade, setor de destino, motivo e data. As tabelas de \textbf{usuários} e de \textbf{sessões} dão suporte ao controle de acesso.
 
 \begin{figure}[!htbp]
   \centering
-  \caption{Diagrama Entidade-Relacionamento (DER) do SIGEM}
+  \caption{Diagrama Entidade-Relacionamento (DER) do SIGEM, em notação pé de galinha}
   \label{fig:der}
   \begin{tikzpicture}[
-      ent/.style={rectangle split, rectangle split parts=2, draw, thick, rounded corners=2pt,
+      ent/.style={rectangle split, rectangle split parts=2, draw, thick,
                   rectangle split part fill={black!10,white}, rectangle split part align={center,left},
-                  font=\scriptsize\ttfamily, text width=3.65cm, inner sep=3.5pt, anchor=north},
-      rel/.style={thick},
-      card/.style={font=\scriptsize}]
-    \node[ent] (med) at (0,0) {\textbf{medicamentos}\nodepart{two}id (PK)\\nome\\principio\_ativo\\dosagem\\forma\_farmaceutica\\fabricante\\estoque\_minimo};
-    \node[ent] (lot) at (5.15,0) {\textbf{lotes}\nodepart{two}id (PK)\\medicamento\_id (FK)\\numero\_lote\\quantidade\\data\_validade};
-    \node[ent] (mov) at (10.3,0) {\textbf{movimentacoes}\nodepart{two}id (PK)\\medicamento\_id (FK)\\lote\_id (FK)\\setor\_id (FK)\\tipo\\quantidade\\motivo\\data\_movimentacao};
-    \node[ent] (usu) at (0,-4.55) {\textbf{usuarios}\nodepart{two}id (PK)\\nome\\email\\senha\_hash\\perfil};
-    \node[ent] (ses) at (5.15,-4.55) {\textbf{sessoes}\nodepart{two}id (PK)\\usuario\_id (FK)\\token\_hash\\perfil\\expira\_em};
-    \node[ent] (set) at (10.3,-4.55) {\textbf{setores}\nodepart{two}id (PK)\\nome};
-    \draw[rel] ([yshift=-0.95cm]med.north east) -- node[card, pos=0.15, above]{1} node[card, pos=0.85, above]{N} ([yshift=-0.95cm]lot.north west);
-    \draw[rel] ([yshift=-0.95cm]lot.north east) -- node[card, pos=0.15, above]{1} node[card, pos=0.85, above]{N} ([yshift=-0.95cm]mov.north west);
-    \draw[rel] (set.north) -- node[card, pos=0.15, right]{1} node[card, pos=0.85, right]{N} (mov.south);
-    \draw[rel] ([yshift=-0.95cm]usu.north east) -- node[card, pos=0.15, above]{1} node[card, pos=0.85, above]{N} ([yshift=-0.95cm]ses.north west);
-    \draw[rel] (med.north) -- ++(0,0.45) -| node[card, pos=0.03, above]{1} node[card, pos=0.97, right]{N} (mov.north);
+                  font=\scriptsize\ttfamily, text width=3.6cm, inner sep=3.5pt, anchor=north west},
+      rel/.style={thick}]
+    % um = traco duplo; muitos = pe de galinha (desenhados na ponta do lado "muitos")
+    \node[ent] (med) at (0,0)     {\textbf{medicamentos}\nodepart{two}id (PK)\\nome\\principio\_ativo\\dosagem\\forma\_farmaceutica\\fabricante\\estoque\_minimo};
+    \node[ent] (lot) at (5.2,0)   {\textbf{lotes}\nodepart{two}id (PK)\\medicamento\_id (FK)\\numero\_lote\\quantidade\\data\_validade};
+    \node[ent] (mov) at (10.4,0)  {\textbf{movimentacoes}\nodepart{two}id (PK)\\medicamento\_id (FK)\\lote\_id (FK)\\setor\_id (FK)\\tipo\\quantidade\\motivo\\data\_movimentacao};
+    \node[ent] (usu) at (0,-4.6)  {\textbf{usuarios}\nodepart{two}id (PK)\\nome\\email\\senha\_hash\\perfil};
+    \node[ent] (ses) at (5.2,-4.6) {\textbf{sessoes}\nodepart{two}id (PK)\\usuario\_id (FK)\\token\_hash\\perfil\\expira\_em};
+    \node[ent] (set) at (10.4,-4.6) {\textbf{setores}\nodepart{two}id (PK)\\nome};
+    % pontos de ligacao na mesma altura (0,8 cm abaixo do topo)
+    \coordinate (a1) at ($(med.north east)+(0,-0.8)$);  \coordinate (a2) at ($(lot.north west)+(0,-0.8)$);
+    \coordinate (b1) at ($(lot.north east)+(0,-0.8)$);  \coordinate (b2) at ($(mov.north west)+(0,-0.8)$);
+    \coordinate (c1) at ($(usu.north east)+(0,-0.8)$);  \coordinate (c2) at ($(ses.north west)+(0,-0.8)$);
+    \foreach \p/\q in {a1/a2, b1/b2, c1/c2} {
+      \draw[rel] (\p) -- (\q);
+      \draw[thick] ($(\p)+(0.15,0.13)$) -- ($(\p)+(0.15,-0.13)$);
+      \draw[thick] ($(\p)+(0.25,0.13)$) -- ($(\p)+(0.25,-0.13)$);
+      \draw[thick] ($(\q)+(-0.3,0)$) -- ($(\q)+(0,0.15)$);
+      \draw[thick] ($(\q)+(-0.3,0)$) -- ($(\q)+(0,-0.15)$);
+    }
+    % setores (1) -> movimentacoes (N), vertical
+    \coordinate (d1) at ($(set.north)+(0,0)$); \coordinate (d2) at ($(set.north|-mov.south)$);
+    \draw[rel] (d1) -- (d2);
+    \draw[thick] ($(d1)+(-0.13,0.15)$) -- ($(d1)+(0.13,0.15)$);
+    \draw[thick] ($(d1)+(-0.13,0.25)$) -- ($(d1)+(0.13,0.25)$);
+    \draw[thick] ($(d2)+(0,-0.3)$) -- ($(d2)+(-0.15,0)$);
+    \draw[thick] ($(d2)+(0,-0.3)$) -- ($(d2)+(0.15,0)$);
+    % medicamentos (1) -> movimentacoes (N), por cima
+    \coordinate (e1) at ($(med.north)$); \coordinate (e2) at ($(mov.north)$);
+    \draw[rel] (e1) -- ++(0,0.5) -| (e2);
+    \draw[thick] ($(e1)+(-0.13,0.15)$) -- ($(e1)+(0.13,0.15)$);
+    \draw[thick] ($(e1)+(-0.13,0.25)$) -- ($(e1)+(0.13,0.25)$);
+    \draw[thick] ($(e2)+(0,0.3)$) -- ($(e2)+(-0.15,0)$);
+    \draw[thick] ($(e2)+(0,0.3)$) -- ($(e2)+(0.15,0)$);
   \end{tikzpicture}
   \par\smallskip
   {\small Fonte: Autoria própria (2026).}
@@ -339,37 +375,17 @@ O controle por lote é o que permite acompanhar a validade: um mesmo medicamento
 
 \subsection{Acesso e perfis de usuário}
 
-O acesso ao sistema é feito por conta com e-mail e senha, como mostra a Figura~\ref{fig:login}. As senhas não são armazenadas: o banco guarda apenas o \textit{hash} de cada senha, gerado com o algoritmo bcrypt, conforme recomendação do Open Worldwide Application Security Project (OWASP) para armazenamento de senhas (OWASP, 2026). Depois de oito tentativas de entrada erradas seguidas, novas tentativas com o mesmo e-mail são bloqueadas por até 15 minutos.
+O acesso ao sistema é feito por conta com e-mail e senha. As senhas não são armazenadas: o banco guarda apenas o \textit{hash} de cada senha, gerado com o algoritmo bcrypt, conforme recomendação do Open Worldwide Application Security Project (OWASP) para armazenamento de senhas (OWASP, 2026). Depois de oito tentativas de entrada erradas seguidas, novas tentativas com o mesmo e-mail são bloqueadas por até 15 minutos.
 
-\figura{fig-login.jpg}{fig:login}{Tela de entrada do SIGEM}{0.8}
-
-Cada conta possui um de três perfis, com permissões diferentes: o \textbf{farmacêutico} tem acesso completo (cadastra, movimenta o estoque e gera relatórios); o \textbf{enfermeiro} consulta o estoque e registra apenas saídas; e o \textbf{gestor} tem acesso somente de leitura, incluindo os relatórios. Essas permissões são conferidas pelo servidor a cada pedido, e não apenas na interface. Há também a entrada como visitante, que é somente de leitura. Além disso, todo texto vindo do banco de dados é tratado antes de ser exibido, de modo que um código digitado em um campo, como o nome de um medicamento, aparece como texto e não é executado pelo navegador.
+Cada conta possui um de três perfis, com permissões diferentes: o \textbf{farmacêutico} tem acesso completo (cadastra, movimenta o estoque e gera relatórios); o \textbf{enfermeiro} consulta o estoque e registra apenas saídas; e o \textbf{gestor} tem acesso somente de leitura, incluindo os relatórios. Essas permissões são conferidas pelo servidor a cada pedido, e não apenas na interface. Há também a entrada como visitante, que é somente de leitura. Para que o controle de acesso não possa ser contornado, o autocadastro na tela de entrada cria sempre uma conta somente leitura, ainda que o pedido informe outro perfil: as contas de farmacêutico, enfermeiro e gestor da equipe são criadas por um farmacêutico já conectado, e o primeiro farmacêutico é criado na instalação do sistema, a partir de variáveis de configuração do servidor. Além disso, todo texto vindo do banco de dados é tratado antes de ser exibido, de modo que um código digitado em um campo, como o nome de um medicamento, aparece como texto e não é executado pelo navegador.
 
 \subsection{Painel de indicadores}
 
 Após a entrada, o usuário é direcionado ao painel de indicadores (\textit{dashboard}), apresentado na Figura~\ref{fig:dashboard}. O painel mostra o número de medicamentos cadastrados, o total de unidades em estoque e três alertas: medicamentos com estoque abaixo do mínimo, lotes que vencem nos próximos 30 dias e lotes já vencidos. Dois gráficos complementam a visão geral: o estoque de cada medicamento, com destaque em vermelho para os que estão abaixo do mínimo, e a proporção entre medicamentos com estoque normal e com estoque baixo. Os totais de estoque consideram apenas os lotes dentro da validade, pois unidades vencidas não podem ser usadas; os lotes vencidos aparecem separadamente, no alerta correspondente.
 
-O painel também se adapta a telas pequenas: no celular, os indicadores se reorganizam e o menu passa a ser uma barra fixa na parte inferior da tela, como mostra a Figura~\ref{fig:celular}. O sistema pode, ainda, ser instalado na tela inicial do aparelho como um aplicativo.
+A interface também se adapta a telas de celular, nas quais o menu passa a ser uma barra fixa na parte inferior da tela, e o sistema pode ser instalado na tela inicial do aparelho como um aplicativo.
 
-\begin{figure}[!htbp]
-  \centering
-  \begin{minipage}[t]{0.64\textwidth}
-    \centering
-    \caption{Painel de indicadores do SIGEM, com alertas e gráficos de estoque}
-    \label{fig:dashboard}
-    \includegraphics[width=\textwidth]{imagens/fig-dashboard.jpg}
-    \par\smallskip
-    {\small Fonte: Autoria própria (2026).}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \caption{Painel do SIGEM em tela de celular}
-    \label{fig:celular}
-    \includegraphics[width=0.86\textwidth]{imagens/fig-celular.jpg}
-    \par\smallskip
-    {\small Fonte: Autoria própria (2026).}
-  \end{minipage}
-\end{figure}
+\figura{fig-dashboard.jpg}{fig:dashboard}{Indicadores e gráficos do painel do SIGEM}{0.95}
 
 \subsection{Previsão de esgotamento e simulador de cenários}
 
@@ -382,64 +398,40 @@ Para atuar de forma preventiva, o sistema estima em quantos dias o estoque de ca
 
 Por exemplo, um medicamento com 100 unidades válidas em estoque e 30 saídas nos últimos 30 dias consome, em média, uma unidade por dia; a previsão, portanto, é de 100 dias. O resultado é apresentado em uma tabela com indicação por cores, como mostra a Figura~\ref{fig:previsao}: vermelho quando o esgotamento é previsto para até 7 dias, amarelo para até 30 dias e verde acima disso. Quando o medicamento não teve saídas no período, o sistema informa que não há dados suficientes, em vez de apresentar uma estimativa sem base; quando o medicamento teve saídas, mas não tem mais estoque válido, informa que não há estoque válido.
 
-\figura{fig-previsao.jpg}{fig:previsao}{Previsão de esgotamento de estoque por medicamento}{0.85}
+\figura{fig-previsao.jpg}{fig:previsao}{Previsão de esgotamento de estoque por medicamento}{0.95}
 
 O simulador de cenários, apresentado na Figura~\ref{fig:simulador}, permite alterar duas variáveis hipotéticas, o consumo e a reposição de estoque, e recalcula a previsão na hora. No exemplo da figura, com o consumo dobrado, a previsão de esgotamento de cada medicamento cai pela metade: a da Azitromicina, por exemplo, passa de 20 para 10 dias. O recurso apoia a decisão sobre quanto repor antes que a falta aconteça.
 
-\figura{fig-simulador.jpg}{fig:simulador}{Simulador de cenários de consumo e reposição}{0.8}
+\figura{fig-simulador.jpg}{fig:simulador}{Simulador de cenários de consumo e reposição}{0.95}
 
 \subsection{Medicamentos, lotes e rastreabilidade}
 
-A tela de medicamentos, mostrada na Figura~\ref{fig:medicamentos}, reúne o cadastro de medicamentos e de lotes. Somente o perfil farmacêutico pode cadastrar, editar e excluir; os demais perfis apenas consultam.
+A tela de medicamentos reúne o cadastro de medicamentos e de lotes. Somente o perfil farmacêutico pode cadastrar, editar e excluir; os demais perfis apenas consultam.
 
-\figura{fig-medicamentos.jpg}{fig:medicamentos}{Tela de cadastro e listagem de medicamentos}{0.72}
+Para cada lote, o sistema apresenta uma linha do tempo com tudo o que aconteceu com ele: cadastro, entradas, saídas com setor e motivo, e a data de validade, como mostra a Figura~\ref{fig:historico}. Esse histórico é o que garante a rastreabilidade do lote. O sistema também gera um QR Code para cada lote; ao ser lido pela câmera na tela de movimentações, o código abre o formulário de saída com aquele lote já selecionado, o que agiliza o registro no balcão da farmácia. Se o lote estiver vencido, o sistema avisa que ele não pode ser dispensado.
 
-Para cada lote, o sistema apresenta uma linha do tempo com tudo o que aconteceu com ele: cadastro, entradas, saídas com setor e motivo, e a data de validade, como mostra a Figura~\ref{fig:historico}. Esse histórico é o que garante a rastreabilidade do lote.
-
-O sistema também gera um QR Code para cada lote (Figura~\ref{fig:qrcode}). Ao ser lido pela câmera na tela de movimentações, o código abre o formulário de saída com aquele lote já selecionado, o que agiliza o registro no balcão da farmácia. Se o lote estiver vencido, o sistema avisa que ele não pode ser dispensado.
-
-\begin{figure}[!htbp]
-  \centering
-  \begin{minipage}[t]{0.52\textwidth}
-    \centering
-    \caption{Linha do tempo (rastreabilidade) de um lote}
-    \label{fig:historico}
-    \includegraphics[width=0.92\textwidth]{imagens/fig-historico.jpg}
-    \par\smallskip
-    {\small Fonte: Autoria própria (2026).}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.44\textwidth}
-    \centering
-    \caption{QR Code gerado para um lote}
-    \label{fig:qrcode}
-    \includegraphics[width=0.82\textwidth]{imagens/fig-qrcode.jpg}
-    \par\smallskip
-    {\small Fonte: Autoria própria (2026).}
-  \end{minipage}
-\end{figure}
+\figura{fig-historico.jpg}{fig:historico}{Linha do tempo (rastreabilidade) de um lote}{0.55}
 
 \subsection{Movimentações}
 
-A tela de movimentações, apresentada na Figura~\ref{fig:movimentacoes}, registra as entradas e as saídas de estoque. Em cada registro são informados o medicamento, o lote, o tipo, a quantidade, o setor de destino e o motivo; na lista de lotes, os vencidos aparecem identificados. O histórico é exibido logo abaixo do formulário e é atualizado a cada registro.
+A tela de movimentações, apresentada na Figura~\ref{fig:movimentacoes}, registra as entradas e as saídas de estoque. Em cada registro são informados o medicamento, o lote, o tipo, a quantidade, o setor de destino e o motivo; na lista de lotes, os vencidos aparecem identificados. Os lotes são listados em ordem de validade, e o sistema sugere automaticamente o lote válido que vence primeiro, seguindo a regra FEFO (\textit{First Expired, First Out}, ou ``o primeiro a vencer é o primeiro a sair''), para reduzir perdas por vencimento. O histórico é exibido logo abaixo do formulário e é atualizado a cada registro.
 
-\figura{fig-movimentacoes.jpg}{fig:movimentacoes}{Tela de registro e histórico de movimentações}{0.72}
+\figura{fig-movimentacoes.jpg}{fig:movimentacoes}{Tela de registro e histórico de movimentações}{0.95}
 
 \subsection{Relatórios}
 
 A tela de relatórios, mostrada na Figura~\ref{fig:relatorios}, permite filtrar o histórico por período, tipo de movimentação e medicamento. O resultado pode ser exportado em planilha (CSV) ou em PDF; o relatório em PDF inclui totais de entradas e saídas, o medicamento mais movimentado e as saídas por setor.
 
-\figura{fig-relatorios.jpg}{fig:relatorios}{Tela de relatórios com filtros e exportação}{0.72}
+\figura{fig-relatorios.jpg}{fig:relatorios}{Tela de relatórios com filtros e exportação}{0.95}
 
 \subsection{Outros recursos}
 
-O sistema possui ainda uma página que compara o funcionamento da farmácia com e sem o controle informatizado (Figura~\ref{fig:comparativo}), uma página de contexto com os dados sobre a precariedade hospitalar e suas fontes, um assistente que responde a perguntas sobre o estoque por palavras-chave e o modo escuro.
-
-\figura{fig-comparativo.jpg}{fig:comparativo}{Página comparativa: farmácia sem e com o SIGEM}{0.72}
+O sistema possui ainda uma página de contexto com os dados sobre a precariedade hospitalar e suas fontes, um assistente que responde a perguntas sobre o estoque por palavras-chave e o modo escuro.
 
 \FloatBarrier
 \subsection{Testes funcionais}
 
-A Tabela~\ref{tb:testes} apresenta os 26 casos de teste funcionais, organizados pelo requisito que verificam. Os testes foram executados em 24 de novembro de 2026, em ambiente local, com dados fictícios criados para esse fim e removidos ao final. Todos os casos apresentaram o resultado esperado.
+A Tabela~\ref{tb:testes} apresenta os 29 casos de teste funcionais, organizados pelo requisito que verificam. Os testes foram executados em 3 de dezembro de 2026, em ambiente local, com dados fictícios criados para esse fim e removidos ao final. Todos os casos apresentaram o resultado esperado.
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.12}
@@ -471,31 +463,34 @@ A Tabela~\ref{tb:testes} apresenta os 26 casos de teste funcionais, organizados 
   CT16 & Entrada com senha incorreta & RF10 & Acesso negado, com mensagem \\ \hline
   CT17 & Criação de conta com e-mail já cadastrado & RF10 & Cadastro recusado \\ \hline
   CT18 & Nove tentativas de entrada erradas seguidas & RF10 & Nona tentativa bloqueada \\ \hline
-  CT19 & Enfermeiro: cadastro, entrada e saída & RF10, RNF04 & Cadastro e entrada recusados; saída aceita \\ \hline
-  CT20 & Enfermeiro acessando os relatórios & RF10, RNF04 & Recusado \\ \hline
-  CT21 & Gestor: movimentação e relatórios & RF10, RNF04 & Movimentação recusada; relatórios liberados \\ \hline
-  CT22 & Visitante: alteração de dados e consulta & RF10, RNF04 & Alteração recusada; consulta liberada \\ \hline
-  CT23 & Saída de um lote vencido & RF11 & Recusada; quantidade inalterada \\ \hline
-  CT24 & Seis telas principais em celular (375 pixels) & RNF01 & Sem rolagem lateral; menu inferior visível \\ \hline
-  CT25 & Consulta da senha gravada no banco & RNF03 & Apenas o \textit{hash} bcrypt armazenado \\ \hline
-  CT26 & Nome de medicamento com código HTML & RNF05 & Exibido como texto, sem executar o código \\ \hline
+  CT19 & Autocadastro público pedindo perfil de farmacêutico & RF10, RNF04 & Conta criada somente leitura (gestor) \\ \hline
+  CT20 & Farmacêutico cadastra um enfermeiro & RF10 & Conta criada com o perfil escolhido \\ \hline
+  CT21 & Enfermeiro: cadastro, entrada e saída & RF10, RNF04 & Cadastro e entrada recusados; saída aceita \\ \hline
+  CT22 & Enfermeiro acessando os relatórios & RF10, RNF04 & Recusado \\ \hline
+  CT23 & Gestor: movimentação e relatórios & RF10, RNF04 & Movimentação recusada; relatórios liberados \\ \hline
+  CT24 & Visitante: alteração de dados e consulta & RF10, RNF04 & Alteração recusada; consulta liberada \\ \hline
+  CT25 & Saída de um lote vencido & RF11 & Recusada; quantidade inalterada \\ \hline
+  CT26 & Saída com lotes vencido, a vencer em 10 e em 90 dias & RF12 & Sugerido o lote que vence em 10 dias \\ \hline
+  CT27 & Seis telas principais em celular (375 pixels) & RNF01 & Sem rolagem lateral; menu inferior visível \\ \hline
+  CT28 & Consulta da senha gravada no banco & RNF03 & Apenas o \textit{hash} bcrypt armazenado \\ \hline
+  CT29 & Nome de medicamento com código HTML & RNF05 & Exibido como texto, sem executar o código \\ \hline
 \end{xltabular}
 }
 
 \subsection{Limitações}
 
-O SIGEM possui limitações decorrentes do escopo acadêmico do projeto. Os testes foram feitos com dados fictícios, e o sistema não foi avaliado por profissionais em um hospital em funcionamento. No cadastro, o próprio usuário escolhe o seu perfil; em uso real, essa atribuição caberia a um administrador. A previsão de esgotamento usa uma média simples de consumo e não considera sazonalidade. Lotes vencidos deixam de contar como estoque, mas o sistema ainda não possui um registro específico para o seu descarte. O sistema também não contempla controle de fornecedores e de compras, integração com prontuários ou com sistemas oficiais de saúde. Por fim, a publicação utiliza o plano gratuito do serviço de hospedagem, que tem limitações de desempenho e de disponibilidade.
+O SIGEM possui limitações decorrentes do escopo acadêmico do projeto. Os testes foram feitos com dados fictícios, e o sistema não foi avaliado por profissionais em um hospital em funcionamento. A previsão de esgotamento usa uma média simples de consumo e não considera sazonalidade. Além disso, ao dividir as saídas dos últimos 30 dias por 30, o cálculo supõe que o medicamento esteve disponível durante todo o período: se ele ficou em falta por 20 dias e teve 10 saídas nos outros 10, o consumo diário real (uma unidade por dia) é três vezes maior que o estimado (um terço de unidade por dia), e a previsão fica otimista. Uma versão futura deve dividir as saídas apenas pelos dias com estoque disponível. Lotes vencidos deixam de contar como estoque, mas o sistema ainda não possui um registro específico para o seu descarte. O sistema também não contempla controle de fornecedores e de compras, integração com prontuários ou com sistemas oficiais de saúde. Por fim, a publicação utiliza o plano gratuito do serviço de hospedagem, que tem limitações de desempenho e de disponibilidade.
 
 \FloatBarrier
 \section{Considerações finais}
 
 A pesquisa bibliográfica e documental realizada demonstra que a precariedade dos hospitais públicos brasileiros é um problema complexo e multifatorial, que envolve financiamento, infraestrutura, disponibilidade e distribuição de profissionais, organização da atenção primária e desigualdades regionais. Não se trata do resultado de falhas administrativas isoladas, mas de problemas que envolvem a organização e o financiamento de toda a rede de atenção.
 
-Dentro desse quadro, o trabalho escolheu uma frente específica, a gestão de medicamentos, e desenvolveu o SIGEM como proposta de apoio. O sistema reúne em um só lugar as quatro informações que o controle de estoque exige: quantidade, validade por lote, ritmo de consumo e destino de cada unidade, aproximando-se, em pequena escala, dos sistemas capazes de acompanhar o estoque, a distribuição e o consumo de medicamentos defendidos pelo TCU (Brasil, 2014). Os objetivos estabelecidos foram atendidos: os problemas de gestão de medicamentos foram identificados a partir da literatura e de levantamentos recentes; os requisitos funcionais e não funcionais foram definidos; o sistema foi construído com cadastro, controle de lotes e de validade, movimentação por setor e alertas automáticos; o modelo de previsão de esgotamento foi aplicado; e o funcionamento foi verificado por 26 casos de teste funcionais, todos com o resultado esperado.
+Dentro desse quadro, o trabalho escolheu uma frente específica, a gestão de medicamentos, e desenvolveu o SIGEM como proposta de apoio. O sistema reúne em um só lugar as quatro informações que o controle de estoque exige: quantidade, validade por lote, ritmo de consumo e destino de cada unidade, aproximando-se, em pequena escala, dos sistemas capazes de acompanhar o estoque, a distribuição e o consumo de medicamentos defendidos pelo TCU (Brasil, 2014). Os objetivos estabelecidos foram atendidos: os problemas de gestão de medicamentos foram identificados a partir da literatura e de levantamentos recentes; os requisitos funcionais e não funcionais foram definidos; o sistema foi construído com cadastro, controle de lotes e de validade, movimentação por setor e alertas automáticos; o modelo de previsão de esgotamento foi aplicado; e o funcionamento foi verificado por 29 casos de teste funcionais, todos com o resultado esperado.
 
 O sistema não resolve a precariedade hospitalar, que depende de investimento e de políticas públicas. O que ele mostra é que informação organizada permite agir antes que o medicamento vença ou falte, e que essa parte do problema pode ser enfrentada com tecnologia de baixo custo.
 
-Como trabalhos futuros, propõe-se validar o sistema com profissionais de farmácia hospitalar, atribuir perfis por meio de um administrador, registrar o descarte de lotes vencidos, aprimorar o modelo de previsão para considerar variações sazonais de consumo e integrar o sistema ao processo de compras.
+Como trabalhos futuros, propõe-se validar o sistema com profissionais de farmácia hospitalar, permitir a recuperação de senha, registrar o descarte de lotes vencidos, aprimorar o modelo de previsão para considerar variações sazonais de consumo e integrar o sistema ao processo de compras.
 
 \section*{REFERÊNCIAS}
 
@@ -507,11 +502,13 @@ Como trabalhos futuros, propõe-se validar o sistema com profissionais de farmá
 
 AGÊNCIA BRASIL. \textbf{Na fronteira, 22\% dos municípios não têm leito de internação e 93\% estão sem UTI}. Brasília, DF, 2018. Disponível em: \url{https://agenciabrasil.ebc.com.br/geral/noticia/2018-04/na-fonteira-22-dos-municipios-nao-tem-leito-de-internacao-e-93-estao-sem-uti}. Acesso em: 10 nov. 2026.
 
-ALBUQUERQUE, Mariana Vercesi de et al. Desigualdades regionais na saúde: mudanças observadas no Brasil de 2000 a 2016. \textbf{Ciência \& Saúde Coletiva}, Rio de Janeiro, v. 22, n. 4, p. 1055--1064, 2017.
+ALBUQUERQUE, Mariana Vercesi de et al. Desigualdades regionais na saúde: mudanças observadas no Brasil de 2000 a 2016. \textbf{Ciência \& Saúde Coletiva}, Rio de Janeiro, v. 22, n. 4, p. 1055--1064, abr. 2017. DOI: \url{https://doi.org/10.1590/1413-81232017224.26862016}.
 
-BRASIL. Ministério da Saúde. \textbf{Portaria n. 4.283, de 30 de dezembro de 2010}. Aprova as diretrizes e estratégias para organização, fortalecimento e aprimoramento das ações e serviços de farmácia no âmbito dos hospitais. Brasília, DF: Ministério da Saúde, 2010. Disponível em: \url{https://bvsms.saude.gov.br/bvs/saudelegis/gm/2010/prt4283_30_12_2010.html}. Acesso em: 24 nov. 2026.
+BRASIL. Empresa Brasileira de Serviços Hospitalares. \textbf{Aplicativo de Gestão para Hospitais Universitários (AGHU)}. Brasília, DF: Ebserh, [2026?]. Disponível em: \url{https://www.gov.br/ebserh/pt-br/governanca/plataformas-e-tecnologias/aghu}. Acesso em: 3 dez. 2026.
 
 BRASIL. Ministério da Saúde. \textbf{Estratégia Saúde da Família}. Brasília, DF: Ministério da Saúde, 2025. Disponível em: \url{https://www.gov.br/saude/pt-br/composicao/saps/esf/}. Acesso em: 31 ago. 2026.
+
+BRASIL. Ministério da Saúde. \textbf{Portaria n. 4.283, de 30 de dezembro de 2010}. Aprova as diretrizes e estratégias para organização, fortalecimento e aprimoramento das ações e serviços de farmácia no âmbito dos hospitais. Brasília, DF: Ministério da Saúde, 2010. Disponível em: \url{https://bvsms.saude.gov.br/bvs/saudelegis/gm/2010/prt4283_30_12_2010.html}. Acesso em: 24 nov. 2026.
 
 BRASIL. Tribunal de Contas da União. \textbf{Saúde}. Brasília, DF: TCU, 2014. 248 p. (Relatório Sistêmico de Fiscalização). Disponível em: \url{https://portal.tcu.gov.br/data/files/B1/20/29/03/75A1F6107AD96FE6F18818A8/Fisc_Saude_2013.PDF}. Acesso em: 24 nov. 2026.
 
@@ -522,6 +519,8 @@ CHART.JS. \textbf{Chart.js documentation}. 2026. Disponível em: \url{https://ww
 CHEN, Peter Pin-Shan. The entity-relationship model: toward a unified view of data. \textbf{ACM Transactions on Database Systems}, New York, v. 1, n. 1, p. 9--36, mar. 1976. DOI: \url{https://doi.org/10.1145/320434.320440}.
 
 CONSELHO FEDERAL DE MEDICINA [CFM]. \textbf{Em 13 anos, Brasil perde 25 mil leitos de internação do SUS}. Brasília, DF: CFM, 26 abr. 2024. Disponível em: \url{https://portal.cfm.org.br/noticias/em-13-anos-brasil-perde-25-mil-leitos-de-internacao-do-sus/}. Acesso em: 24 nov. 2026.
+
+COSTA, Karen Sarmento; NASCIMENTO JR., José Miguel do. HÓRUS: inovação tecnológica na assistência farmacêutica no Sistema Único de Saúde. \textbf{Revista de Saúde Pública}, São Paulo, v. 46, supl. 1, dez. 2012. DOI: \url{https://doi.org/10.1590/S0034-89102012005000063}.
 
 EXPRESS. \textbf{Express}: Node.js web application framework. 2026. Disponível em: \url{https://expressjs.com/}. Acesso em: 10 nov. 2026.
 
@@ -539,7 +538,7 @@ OWASP. \textbf{Password Storage Cheat Sheet}. OWASP Cheat Sheet Series, 2026. Di
 
 POSTGRESQL. \textbf{PostgreSQL documentation}. The PostgreSQL Global Development Group, 2026. Disponível em: \url{https://www.postgresql.org/docs/}. Acesso em: 10 nov. 2026.
 
-PÓVOA, Luciano; ANDRADE, Mônica Viegas. Distribuição geográfica dos médicos no Brasil: uma análise a partir de um modelo de escolha locacional. \textbf{Cadernos de Saúde Pública}, Rio de Janeiro, v. 22, n. 8, p. 1555--1564, 2006.
+PÓVOA, Luciano; ANDRADE, Mônica Viegas. Distribuição geográfica dos médicos no Brasil: uma análise a partir de um modelo de escolha locacional. \textbf{Cadernos de Saúde Pública}, Rio de Janeiro, v. 22, n. 8, p. 1555--1564, ago. 2006. DOI: \url{https://doi.org/10.1590/S0102-311X2006000800004}.
 
 PRODANOV, Cleber Cristiano; FREITAS, Ernani Cesar de. \textbf{Metodologia do trabalho científico}: métodos e técnicas da pesquisa e do trabalho acadêmico. 2. ed. Novo Hamburgo: Feevale, 2013.
 

@@ -66,9 +66,14 @@ async function carregarLotesDoMedicamento(medicamentoId) {
         }
         // Lotes vencidos aparecem marcados: o servidor nao aceita
         // saida (dispensacao) de lote vencido.
+        // FEFO (First Expired, First Out): os lotes vem ordenados pela
+        // validade, e o primeiro lote valido com saldo e sugerido para a
+        // saida, para que o que vence antes seja usado antes.
+        const sugerido = lotes.find(l => !loteVencido(l) && l.quantidade > 0);
         selectLote.innerHTML = lotes
-            .map(l => `<option value="${l.id}">${esc(l.numero_lote)} (disponível: ${l.quantidade})${loteVencido(l) ? ' — VENCIDO' : ''}</option>`)
+            .map(l => `<option value="${l.id}">${esc(l.numero_lote)} (disponível: ${l.quantidade})${loteVencido(l) ? ' — VENCIDO' : ''}${sugerido && l.id === sugerido.id ? ' — vence primeiro (sugerido)' : ''}</option>`)
             .join('');
+        if (sugerido) selectLote.value = sugerido.id;
     } catch (erro) {
         mostrarMensagem(erro.message, 'erro');
     }

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIGEM - Dashboard</title>
-    <script src="js/tema.js?v=19"></script>
-    <script src="js/transicoes.js?v=19"></script>
+    <script src="js/tema.js?v=20"></script>
+    <script src="js/transicoes.js?v=20"></script>
     <link rel="icon" type="image/png" href="assets/img/icone-192.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f1f4d">
     <link rel="apple-touch-icon" href="assets/img/icone-192.png">
     <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=19">
+    <link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
     <script>
@@ -195,6 +195,24 @@
                 <tbody id="tabela-ultimas-movimentacoes"></tbody>
             </table>
         </section>
+        <!-- Cadastro da equipe: aparece so para o farmaceutico -->
+        <section class="bloco" id="secao-equipe" hidden>
+            <h2><span class="ico" data-ico="usuario"></span>Cadastrar membro da equipe</h2>
+            <p class="secao-explicacao">O autocadastro na tela de entrada cria apenas contas somente leitura. Farmacêuticos, enfermeiros e gestores da equipe são cadastrados aqui.</p>
+            <form class="form-cadastro" id="form-equipe">
+                <div class="campo"><label for="equipe-nome">Nome</label><input type="text" id="equipe-nome" required></div>
+                <div class="campo"><label for="equipe-email">E-mail</label><input type="email" id="equipe-email" required></div>
+                <div class="campo"><label for="equipe-senha">Senha inicial</label><input type="password" id="equipe-senha" minlength="6" required></div>
+                <div class="campo"><label for="equipe-perfil">Perfil</label>
+                    <select id="equipe-perfil">
+                        <option value="enfermeiro">Enfermeiro</option>
+                        <option value="farmaceutico">Farmacêutico</option>
+                        <option value="gestor">Gestor</option>
+                    </select>
+                </div>
+                <div class="form-acoes"><button type="submit" class="btn-primario">Cadastrar</button></div>
+            </form>
+        </section>
     </main>
 
     <footer class="rodape">
@@ -202,13 +220,13 @@
     </footer>
 
     <script src="assets/js/chart.umd.min.js"></script>
-    <script src="js/icones.js?v=19"></script>
-    <script src="js/auth.js?v=19"></script>
-    <script src="js/api.js?v=19"></script>
-    <script src="js/crise.js?v=19"></script>
-    <script src="js/chatbot.js?v=19"></script>
-    <script src="js/dashboard.js?v=19"></script>
-    <script src="js/instalar.js?v=19"></script>
-    <script src="js/visual.js?v=19"></script>
+    <script src="js/icones.js?v=20"></script>
+    <script src="js/auth.js?v=20"></script>
+    <script src="js/api.js?v=20"></script>
+    <script src="js/crise.js?v=20"></script>
+    <script src="js/chatbot.js?v=20"></script>
+    <script src="js/dashboard.js?v=20"></script>
+    <script src="js/instalar.js?v=20"></script>
+    <script src="js/visual.js?v=20"></script>
 </body>
 </html>

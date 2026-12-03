@@ -8,6 +8,7 @@
 // existe, nada acontece.
 
 const pool = require('./pool');
+const bcrypt = require('bcryptjs');
 
 async function migrar() {
     await pool.query(`
@@ -36,6 +37,22 @@ async function migrar() {
             expira_em TIMESTAMP NOT NULL
         )
     `);
+
+    // Usuario inicial (farmaceutico/administrador). Como o autocadastro
+    // publico so cria contas somente leitura, o primeiro farmaceutico vem
+    // das variaveis de ambiente ADMIN_NOME, ADMIN_EMAIL e ADMIN_SENHA.
+    // Ele depois cadastra o resto da equipe pelo proprio sistema.
+    const { ADMIN_NOME, ADMIN_EMAIL, ADMIN_SENHA } = process.env;
+    if (ADMIN_EMAIL && ADMIN_SENHA) {
+        const existe = await pool.query('SELECT 1 FROM usuarios WHERE email = $1', [ADMIN_EMAIL.toLowerCase()]);
+        if (existe.rows.length === 0) {
+            await pool.query(
+                `INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES ($1, $2, $3, 'farmaceutico')`,
+                [ADMIN_NOME || 'Farmacêutico responsável', ADMIN_EMAIL.toLowerCase(), await bcrypt.hash(ADMIN_SENHA, 10)]
+            );
+            console.log('Usuario inicial (farmaceutico) criado.');
+        }
+    }
 }
 
 module.exports = migrar;
