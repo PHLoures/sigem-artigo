@@ -180,7 +180,7 @@ document.getElementById('tabela-lotes').addEventListener('click', (e) => {
 });
 
 function mostrarQrCodeLote(loteId, numeroLote, medicamentoNome) {
-    const url = `${window.location.origin}/movimentacoes.html?lote_id=${loteId}`;
+    const url = new URL(`movimentacoes.html?lote_id=${loteId}`, window.location.href).href;
 
     // typeNumber = 0 deixa a biblioteca escolher automaticamente
     // o "tamanho" do QR code necessario para caber o texto.

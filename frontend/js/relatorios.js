@@ -353,7 +353,7 @@ document.getElementById('btn-exportar-pdf').addEventListener('click', () => {
         </head>
         <body>
             <div class="cabecalho">
-                <img src="${window.location.origin}/assets/img/logo.png" alt="Logo SIGEM">
+                <img src="${new URL('assets/img/logo.png', window.location.href).href}" alt="Logo SIGEM">
                 <div>
                     <h1>SIGEM</h1>
                     <p>Sistema de Gestão de Medicamentos Hospitalares</p>
