@@ -9,8 +9,22 @@
 
 const pool = require('./pool');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
+
+// Banco novo e vazio (ex.: banco recem-criado no Render): cria as
+// tabelas do estoque e coloca os dados ficticios de exemplo.
+async function criarEstoqueSeVazio() {
+    const { rows } = await pool.query("SELECT to_regclass('public.medicamentos') AS tabela");
+    if (rows[0].tabela) return;
+    const pasta = path.join(__dirname, '..', '..', '..', 'database');
+    await pool.query(fs.readFileSync(path.join(pasta, 'schema.sql'), 'utf8'));
+    await pool.query(fs.readFileSync(path.join(pasta, 'seed.sql'), 'utf8'));
+    console.log('Banco vazio: tabelas do estoque e dados de exemplo criados.');
+}
 
 async function migrar() {
+    await criarEstoqueSeVazio();
     await pool.query(`
         CREATE TABLE IF NOT EXISTS usuarios (
             id SERIAL PRIMARY KEY,
