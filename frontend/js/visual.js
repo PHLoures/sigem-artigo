@@ -75,7 +75,6 @@
             'movimentacoes.html': ['movimentacoes', 'Movimentos'],
             'relatorios.html': ['relatorios', 'Relatórios'],
             'comparativo.html': ['comparativo', 'Comparativo'],
-            'contexto.html': ['contexto', 'Contexto'],
         };
         const PRINCIPAIS = ['dashboard.html', 'medicamentos.html', 'movimentacoes.html', 'relatorios.html'];
 
